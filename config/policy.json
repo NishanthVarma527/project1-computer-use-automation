@@ -1,0 +1,20 @@
+{
+  "allowedOrigins": ["http://127.0.0.1:4173", "http://localhost:4173"],
+  "allowedExactPaths": ["/"],
+  "allowedPathPrefixes": ["/members/", "/session/"],
+  "allowedActions": ["navigate", "click", "fill", "wait", "extract", "complete"],
+  "riskyActionHandling": "human_confirmation",
+  "blockedTargetWords": [
+    "delete",
+    "close account",
+    "open account",
+    "new sub-account",
+    "wire transfer",
+    "transfer funds",
+    "submit payment",
+    "approve loan",
+    "change password",
+    "add payee"
+  ],
+  "sensitiveInputNames": ["memberId", "ssn", "accountNumber", "password", "token"]
+}

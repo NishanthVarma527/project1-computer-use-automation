@@ -1,0 +1,8 @@
+{
+  "status": "business_outcome",
+  "runId": "replay-1deeafad-26bd-4cb8-bed8-9ce5475c5aa5",
+  "code": "member_not_found",
+  "message": "The identifier is valid, but no member record exists.",
+  "outputs": {},
+  "recoveries": []
+}

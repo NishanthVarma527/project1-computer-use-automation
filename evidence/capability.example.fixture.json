@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "1.0",
+  "capabilityVersion": "1.0.0",
+  "id": "northstar.lookup-savings-balance",
+  "name": "Look up savings balance",
+  "description": "Look up member {{memberId}} and return their current savings balance.",
+  "app": {
+    "vendor": "Northstar (demo)",
+    "product": "Core 7.4 training console",
+    "surface": "legacy_web",
+    "baseUrl": "http://127.0.0.1:4173",
+    "tenantProfile": "base"
+  },
+  "contract": {
+    "inputs": [
+      {
+        "name": "memberId",
+        "type": "string",
+        "description": "The institution-scoped member identifier used for the lookup.",
+        "required": true,
+        "sensitive": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "savingsBalance",
+        "type": "string",
+        "description": "The member's displayed savings balance."
+      }
+    ],
+    "resultStatuses": [
+      "success",
+      "business_outcome",
+      "failure",
+      "intervention_required"
+    ]
+  },
+  "policy": {
+    "allowedOrigins": [
+      "http://127.0.0.1:4173",
+      "http://localhost:4173"
+    ],
+    "allowedExactPaths": [
+      "/"
+    ],
+    "allowedPathPrefixes": [
+      "/members/",
+      "/session/"
+    ],
+    "allowedActions": [
+      "navigate",
+      "click",
+      "fill",
+      "wait",
+      "extract",
+      "complete"
+    ],
+    "irreversibleActionHandling": "human_confirmation"
+  },
+  "steps": [
+    {
+      "id": "step-01",
+      "action": "fill",
+      "description": "Enter the requested member number into the lookup field.",
+      "target": {
+        "preferred": {
+          "kind": "role",
+          "value": "Member number",
+          "role": "textbox",
+          "exact": true
+        },
+        "fallbacks": [
+          {
+            "kind": "label",
+            "value": "Member number",
+            "exact": true
+          }
+        ],
+        "rationale": "Prefers an accessible role/name or label, with human-readable fallbacks."
+      },
+      "valueTemplate": "{{memberId}}",
+      "risk": "safe",
+      "expectation": {
+        "kind": "none",
+        "timeoutMs": 5000
+      }
+    },
+    {
+      "id": "step-02",
+      "action": "click",
+      "description": "Submit the read-only member lookup.",
+      "target": {
+        "preferred": {
+          "kind": "role",
+          "value": "Find member",
+          "role": "button",
+          "exact": true
+        },
+        "fallbacks": [
+          {
+            "kind": "text",
+            "value": "Find member",
+            "exact": true
+          }
+        ],
+        "rationale": "Prefers an accessible role/name or label, with human-readable fallbacks."
+      },
+      "risk": "safe",
+      "expectation": {
+        "kind": "none",
+        "timeoutMs": 5000
+      }
+    },
+    {
+      "id": "step-03",
+      "action": "extract",
+      "description": "Read the savings value from the row identified by its stable label.",
+      "target": {
+        "preferred": {
+          "kind": "css",
+          "value": "table[aria-label=\"Member profile\"] tr:has-text(\"Savings balance\") td:last-child"
+        },
+        "fallbacks": [
+          {
+            "kind": "css",
+            "value": "tr:has-text(\"Savings balance\") td:last-child"
+          }
+        ],
+        "rationale": "Anchors to the stable row label instead of the changing account value."
+      },
+      "extract": {
+        "outputName": "savingsBalance",
+        "type": "string",
+        "source": "text"
+      },
+      "risk": "safe",
+      "expectation": {
+        "kind": "none",
+        "timeoutMs": 5000
+      }
+    }
+  ],
+  "runtimeRules": [
+    {
+      "code": "member_not_found",
+      "category": "business_outcome",
+      "description": "The identifier is valid, but no member record exists.",
+      "signal": {
+        "kind": "text",
+        "value": "No member matched that identifier.",
+        "exact": false
+      }
+    },
+    {
+      "code": "required_input",
+      "category": "business_outcome",
+      "description": "The application rejected a missing member number.",
+      "signal": {
+        "kind": "text",
+        "value": "A member number is required.",
+        "exact": false
+      }
+    },
+    {
+      "code": "slow_legacy_host",
+      "category": "recoverable",
+      "description": "The legacy host is still loading the member record.",
+      "signal": {
+        "kind": "text",
+        "value": "Loading member record. Please wait...",
+        "exact": false
+      },
+      "recovery": {
+        "action": "wait",
+        "waitMs": 700,
+        "maxAttempts": 3
+      }
+    },
+    {
+      "code": "daily_notice",
+      "category": "recoverable",
+      "description": "A known informational dialog is blocking the profile.",
+      "signal": {
+        "kind": "role",
+        "value": "Daily notice",
+        "role": "dialog",
+        "exact": true
+      },
+      "recovery": {
+        "action": "click",
+        "target": {
+          "kind": "role",
+          "value": "Continue",
+          "role": "button",
+          "exact": true
+        },
+        "maxAttempts": 1
+      }
+    },
+    {
+      "code": "permission_denied",
+      "category": "hard_failure",
+      "description": "The current operator is not allowed to view this record.",
+      "signal": {
+        "kind": "text",
+        "value": "Your operator role cannot view this member.",
+        "exact": false
+      }
+    },
+    {
+      "code": "application_error",
+      "category": "hard_failure",
+      "description": "The application returned an unexpected error screen.",
+      "signal": {
+        "kind": "text",
+        "value": "Application error",
+        "exact": false
+      }
+    }
+  ],
+  "checkpoint": {
+    "kind": "text_visible",
+    "value": "Member profile loaded successfully.",
+    "timeoutMs": 5000
+  },
+  "provenance": {
+    "discoveryRunId": "fixture-example-not-a-live-run",
+    "planner": "fixture",
+    "model": "fixture-planner-v1",
+    "createdAt": "2026-08-14T12:00:00.000Z",
+    "approvalState": "draft"
+  }
+}

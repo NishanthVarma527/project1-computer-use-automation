@@ -1,0 +1,33 @@
+{
+  "status": "success",
+  "planner": "groq",
+  "model": "openai/gpt-oss-20b",
+  "discoveryRunId": "discovery-20144bee-7f63-42a9-8325-1526e4696f15",
+  "discoveryStatus": "success",
+  "replayScenarios": [
+    {
+      "name": "success",
+      "status": "success",
+      "recoveries": []
+    },
+    {
+      "name": "not-found",
+      "status": "business_outcome",
+      "code": "member_not_found",
+      "recoveries": []
+    },
+    {
+      "name": "recovery",
+      "status": "success",
+      "recoveries": [
+        "slow_legacy_host"
+      ]
+    },
+    {
+      "name": "failure",
+      "status": "failure",
+      "code": "permission_denied",
+      "recoveries": []
+    }
+  ]
+}

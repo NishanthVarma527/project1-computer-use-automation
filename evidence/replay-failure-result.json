@@ -1,0 +1,16 @@
+{
+  "status": "failure",
+  "runId": "replay-cf82d25a-b7fb-42ef-b624-111147b51a39",
+  "error": {
+    "code": "permission_denied",
+    "message": "The current operator is not allowed to view this record.",
+    "stepId": "step-02",
+    "expected": "Runtime signal absent: Your operator role cannot view this member.",
+    "observed": "Runtime signal visible: Your operator role cannot view this member.",
+    "evidence": {
+      "screenshot": "evidence/failures/replay-cf82d25a-b7fb-42ef-b624-111147b51a39-failure.png",
+      "snapshot": "evidence/failures/replay-cf82d25a-b7fb-42ef-b624-111147b51a39-failure.html"
+    }
+  },
+  "recoveries": []
+}

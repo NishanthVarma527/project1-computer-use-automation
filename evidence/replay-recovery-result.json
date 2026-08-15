@@ -1,0 +1,10 @@
+{
+  "status": "success",
+  "runId": "replay-9caac9b4-db06-4463-8df4-03dde497a68d",
+  "outputs": {
+    "Savings balance": "$77.00"
+  },
+  "recoveries": [
+    "slow_legacy_host"
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "schemaVersion": "1.0",
+  "capabilityVersion": "1.0.0",
+  "id": "northstar.lookup-savings-balance",
+  "name": "Look up savings balance",
+  "description": "Look up member {{memberId}} and return their current savings balance.",
+  "app": {
+    "vendor": "Northstar (demo)",
+    "product": "Core 7.4 training console",
+    "surface": "legacy_web",
+    "baseUrl": "http://127.0.0.1:4173",
+    "tenantProfile": "base"
+  },
+  "contract": {
+    "inputs": [
+      {
+        "name": "memberId",
+        "type": "string",
+        "description": "The institution-scoped member identifier used for the lookup.",
+        "required": true,
+        "sensitive": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Savings balance",
+        "type": "string",
+        "description": "Current savings balance for member {{memberId}}"
+      }
+    ],
+    "resultStatuses": [
+      "success",
+      "business_outcome",
+      "failure",
+      "intervention_required"
+    ]
+  },
+  "policy": {
+    "allowedOrigins": [
+      "http://127.0.0.1:4173",
+      "http://localhost:4173"
+    ],
+    "allowedExactPaths": [
+      "/"
+    ],
+    "allowedPathPrefixes": [
+      "/members/",
+      "/session/"
+    ],
+    "allowedActions": [
+      "navigate",
+      "click",
+      "fill",
+      "wait",
+      "extract",
+      "complete"
+    ],
+    "irreversibleActionHandling": "human_confirmation"
+  },
+  "steps": [
+    {
+      "id": "step-01",
+      "description": "Fill the member number field with the provided memberId",
+      "risk": "safe",
+      "expectation": {
+        "kind": "none",
+        "timeoutMs": 5000
+      },
+      "action": "fill",
+      "target": {
+        "preferred": {
+          "kind": "role",
+          "value": "Member number",
+          "role": "textbox",
+          "exact": true
+        },
+        "fallbacks": [],
+        "rationale": "Prefers an accessible role/name or label, with human-readable fallbacks."
+      },
+      "valueTemplate": "{{memberId}}"
+    },
+    {
+      "id": "step-02",
+      "description": "Click the Find member button to search for member {{memberId}}",
+      "risk": "safe",
+      "expectation": {
+        "kind": "none",
+        "timeoutMs": 5000
+      },
+      "action": "click",
+      "target": {
+        "preferred": {
+          "kind": "role",
+          "value": "Find member",
+          "role": "button",
+          "exact": true
+        },
+        "fallbacks": [],
+        "rationale": "Prefers an accessible role/name or label, with human-readable fallbacks."
+      }
+    },
+    {
+      "id": "step-03",
+      "description": "Read-only lookup of member savings balance",
+      "risk": "safe",
+      "expectation": {
+        "kind": "none",
+        "timeoutMs": 5000
+      },
+      "action": "extract",
+      "target": {
+        "preferred": {
+          "kind": "css",
+          "value": "table[aria-label=\"Member profile\"] tr:has-text(\"Savings balance\") td:last-child"
+        },
+        "fallbacks": [
+          {
+            "kind": "css",
+            "value": "tr:has-text(\"Savings balance\") td:last-child"
+          }
+        ],
+        "rationale": "Anchors to the stable row label instead of the changing account value."
+      },
+      "extract": {
+        "outputName": "Savings balance",
+        "type": "string",
+        "source": "text"
+      }
+    }
+  ],
+  "runtimeRules": [
+    {
+      "code": "member_not_found",
+      "category": "business_outcome",
+      "description": "The identifier is valid, but no member record exists.",
+      "signal": {
+        "kind": "text",
+        "value": "No member matched that identifier.",
+        "exact": false
+      }
+    },
+    {
+      "code": "required_input",
+      "category": "business_outcome",
+      "description": "The application rejected a missing member number.",
+      "signal": {
+        "kind": "text",
+        "value": "A member number is required.",
+        "exact": false
+      }
+    },
+    {
+      "code": "slow_legacy_host",
+      "category": "recoverable",
+      "description": "The legacy host is still loading the member record.",
+      "signal": {
+        "kind": "text",
+        "value": "Loading member record. Please wait...",
+        "exact": false
+      },
+      "recovery": {
+        "action": "wait",
+        "waitMs": 700,
+        "maxAttempts": 3
+      }
+    },
+    {
+      "code": "daily_notice",
+      "category": "recoverable",
+      "description": "A known informational dialog is blocking the profile.",
+      "signal": {
+        "kind": "role",
+        "value": "Daily notice",
+        "role": "dialog",
+        "exact": true
+      },
+      "recovery": {
+        "action": "click",
+        "target": {
+          "kind": "role",
+          "value": "Continue",
+          "role": "button",
+          "exact": true
+        },
+        "maxAttempts": 1
+      }
+    },
+    {
+      "code": "permission_denied",
+      "category": "hard_failure",
+      "description": "The current operator is not allowed to view this record.",
+      "signal": {
+        "kind": "text",
+        "value": "Your operator role cannot view this member.",
+        "exact": false
+      }
+    },
+    {
+      "code": "application_error",
+      "category": "hard_failure",
+      "description": "The application returned an unexpected error screen.",
+      "signal": {
+        "kind": "text",
+        "value": "Application error",
+        "exact": false
+      }
+    }
+  ],
+  "checkpoint": {
+    "kind": "text_visible",
+    "value": "Member profile loaded successfully.",
+    "timeoutMs": 5000
+  },
+  "provenance": {
+    "discoveryRunId": "discovery-20144bee-7f63-42a9-8325-1526e4696f15",
+    "planner": "groq",
+    "model": "openai/gpt-oss-20b",
+    "createdAt": "2026-08-15T15:10:58.322Z",
+    "approvalState": "draft"
+  }
+}
